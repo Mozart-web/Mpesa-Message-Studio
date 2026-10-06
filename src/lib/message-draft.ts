@@ -15,8 +15,10 @@ export const initialDraft = {
   link: 'https://saf.cx/kWQpy',
   footer: "Sender can't accept replies. Contact them directly.",
   showCard: true,
+  statusStyle: 'pixel' as StatusStyle,
 };
 
+export type StatusStyle = 'pixel' | 'samsung' | 'xiaomi' | 'oneplus';
 export type MessageDraft = typeof initialDraft;
 
 export function messageText(draft: MessageDraft) {
