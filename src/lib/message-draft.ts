@@ -15,6 +15,7 @@ export const initialDraft = {
   link: 'https://saf.cx/kWQpy',
   footer: "Sender can't accept replies. Contact them directly.",
   showCard: true,
+  showDemoMarker: true,
   statusStyle: 'pixel' as StatusStyle,
 };
 

@@ -15,7 +15,7 @@ export const MessagePreview = forwardRef<HTMLDivElement, { draft: MessageDraft }
     <div ref={ref} className={`phone-preview phone-${draft.statusStyle}`} aria-label="Live message preview">
       <div className="phone-status"><span>{draft.statusTime}</span><span><StatusIcons draft={draft} /></span></div>
       <div className="phone-header"><ArrowLeft size={23} /><div className="sender-avatar">{draft.sender.slice(0, 1) || 'M'}</div><span>{draft.sender}</span><MoreVertical className="ml-auto" size={22} /></div>
-      <div className="demo-watermark">DEMO</div>
+      {draft.showDemoMarker && <div className="demo-watermark">DEMO</div>}
       <div className="conversation">
         <div className="message-timestamp">{draft.timestamp}</div>
         <div className="message-row">
