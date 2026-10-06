@@ -30,18 +30,21 @@ function Index() {
   const [exporting, setExporting] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(initialDraft);
-  function field(key: Exclude<keyof MessageDraft, 'showCard'>, label: string, full = false, numeric = false) {
+  function field(key: Exclude<keyof MessageDraft, 'showCard' | 'showDemoMarker'>, label: string, full = false, numeric = false) {
     return <label className={`editor-field ${full ? 'field-full' : ''}`} key={key}><span>{label}</span><Input value={draft[key]} onChange={e => setDraft(prev => ({ ...prev, [key]: e.target.value }))} inputMode={numeric ? 'decimal' : 'text'} /></label>;
   }
   function exportDraft() {
-    const blob = new Blob([JSON.stringify({ demo: true, disclaimer: 'DEMO · NOT A REAL TRANSACTION', ...draft, message: messageText(draft) }, null, 2)], { type: 'application/json' });
+    const payload = draft.showDemoMarker
+      ? { demo: true, disclaimer: 'DEMO · NOT A REAL TRANSACTION', ...draft, message: messageText(draft) }
+      : { ...draft, message: messageText(draft) };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url; anchor.download = 'message-demo.json'; anchor.click(); URL.revokeObjectURL(url);
     setNotice('Demo exported');
   }
   async function copyMessage() {
-    try { await navigator.clipboard.writeText(`DEMO · NOT A REAL TRANSACTION\n${messageText(draft)}`); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+    try { await navigator.clipboard.writeText(draft.showDemoMarker ? `DEMO · NOT A REAL TRANSACTION\n${messageText(draft)}` : messageText(draft)); setCopied(true); setTimeout(() => setCopied(false), 2000); }
     catch { setNotice('Clipboard unavailable. Use Export JSON instead.'); }
   }
   async function exportImage(format: 'png' | 'jpeg') {
