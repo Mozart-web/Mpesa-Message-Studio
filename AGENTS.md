@@ -11,3 +11,4 @@
 
 - Keep message drafts in React state and exports explicitly demo-labeled; this workspace simulates messages and never sends transactions.
 - Keep message serialization in a browser-safe shared module and the phone preview separate from the editor; edits and exports must use the same draft.
+- Export preview images entirely in the browser from the isolated phone element so downloaded PNG and JPEG files match the active draft without server storage.
