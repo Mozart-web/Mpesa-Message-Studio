@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep message drafts in React state and exports explicitly demo-labeled; this workspace simulates messages and never sends transactions.
+- Keep message serialization in a browser-safe shared module and the phone preview separate from the editor; edits and exports must use the same draft.

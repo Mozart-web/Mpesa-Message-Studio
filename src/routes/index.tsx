@@ -1,24 +1,61 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from '@tanstack/react-router';
+import { useState } from 'react';
+import { ArrowDownToLine, RotateCcw, MessageSquare, SlidersHorizontal, ChevronRight, Smartphone, CircleCheck, Code2, Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { MessagePreview } from '@/components/message-preview';
+import { initialDraft, messageText, type MessageDraft } from '@/lib/message-draft';
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute('/')({
+  head: () => ({ meta: [
+    { title: 'Message Studio — Editable M-PESA Demo' },
+    { name: 'description', content: 'Edit transaction details and preview a clearly labeled M-PESA demo message for app development.' },
+    { property: 'og:title', content: 'Message Studio — Editable M-PESA Demo' },
+    { property: 'og:description', content: 'An editable message workspace with a live development preview.' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+  ] }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  const [draft, setDraft] = useState<MessageDraft>({ ...initialDraft });
+  const [tab, setTab] = useState<'details' | 'appearance'>('details');
+  const [copied, setCopied] = useState(false);
+  const [notice, setNotice] = useState('');
+  const dirty = JSON.stringify(draft) !== JSON.stringify(initialDraft);
+  function field(key: Exclude<keyof MessageDraft, 'showCard'>, label: string, full = false, numeric = false) {
+    return <label className={`editor-field ${full ? 'field-full' : ''}`} key={key}><span>{label}</span><Input value={draft[key]} onChange={e => setDraft(prev => ({ ...prev, [key]: e.target.value }))} inputMode={numeric ? 'decimal' : 'text'} /></label>;
+  }
+  function exportDraft() {
+    const blob = new Blob([JSON.stringify({ demo: true, disclaimer: 'DEMO · NOT A REAL TRANSACTION', ...draft, message: messageText(draft) }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = 'message-demo.json'; anchor.click(); URL.revokeObjectURL(url);
+    setNotice('Demo exported');
+  }
+  async function copyMessage() {
+    try { await navigator.clipboard.writeText(`DEMO · NOT A REAL TRANSACTION\n${messageText(draft)}`); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+    catch { setNotice('Clipboard unavailable. Use Export JSON instead.'); }
+  }
+  return <div className="studio-shell">
+    <header className="studio-header"><a href="/" className="brand"><span className="brand-icon"><MessageSquare size={20} /></span>message<span className="brand-light">studio</span><span className="workspace-badge">WORKSPACE</span></a><div className="header-right"><span className="development-label"><span /> Development mode</span><div className="user-avatar">BM</div></div></header>
+    <main className="studio-main">
+      <div className="breadcrumb">Workspace <ChevronRight size={13} /> Message templates <ChevronRight size={13} /><span>M-PESA</span></div>
+      <div className="page-heading"><div><div className="heading-eyebrow">MESSAGE TEMPLATE</div><h1>M-PESA message editor</h1><p>Your reference, ready to make your own.</p></div><div className="page-actions"><Button variant="outline" onClick={() => { setDraft({ ...initialDraft }); setNotice('Template reset'); }}><RotateCcw /> Reset</Button><Button onClick={exportDraft}><ArrowDownToLine /> Export JSON</Button></div></div>
+      <div className="workspace-grid">
+        <section className="editor-pane" aria-label="Message editor">
+          <div className="pane-heading"><span><SlidersHorizontal size={18} /> Edit template</span><span className="draft-badge">{dirty ? 'Edited draft' : 'Draft'}</span></div>
+          <div className="editor-tabs" role="tablist" aria-label="Editor sections"><Button variant="ghost" role="tab" aria-selected={tab === 'details'} className={tab === 'details' ? 'editor-tab active' : 'editor-tab'} onClick={() => setTab('details')}>Message details</Button><Button variant="ghost" role="tab" aria-selected={tab === 'appearance'} className={tab === 'appearance' ? 'editor-tab active' : 'editor-tab'} onClick={() => setTab('appearance')}>Display & link card</Button></div>
+          <div className="editor-content">
+            {tab === 'details' ? <><div className="section-heading"><span className="section-number">01</span><h2>Sender & recipient</h2></div><div className="field-grid">{field('sender', 'Sender name')}{field('reference', 'Transaction reference')}{field('recipient', 'Recipient name', true)}</div><div className="section-heading"><span className="section-number">02</span><h2>Transaction details</h2><span className="currency-label">KES</span></div><div className="field-grid">{field('amount', 'Amount sent', false, true)}{field('balance', 'New balance', false, true)}{field('cost', 'Transaction cost', false, true)}{field('limit', 'Daily transaction limit', false, true)}{field('date', 'Transaction date')}{field('time', 'Transaction time')}</div><div className="section-heading"><span className="section-number">03</span><h2>Message link</h2></div><div className="field-grid">{field('link', 'Link URL', true)}</div></> : <><div className="section-heading"><span className="section-number">01</span><h2>Conversation display</h2></div><div className="field-grid">{field('timestamp', 'Message timestamp')}{field('statusTime', 'Status-bar time')}{field('footer', 'Footer text', true)}</div><div className="section-heading"><span className="section-number">02</span><h2>Link card</h2><Switch aria-label="Show link card" checked={draft.showCard} onCheckedChange={showCard => setDraft(prev => ({ ...prev, showCard }))} className="ml-auto" /></div><div className="field-grid">{field('cardTitle', 'Card title')}{field('cardDomain', 'Display domain')}</div></>}
+          </div>
+          <div className="editor-bottom"><span><CircleCheck size={15} />{dirty ? 'Preview updated' : 'Ready to edit'}</span><Button variant="ghost" size="sm" onClick={copyMessage}>{copied ? <Check /> : <Code2 />}{copied ? 'Copied' : 'Copy message'}</Button></div>
+        </section>
+        <section className="preview-pane" aria-label="Preview"><div className="preview-heading"><span><Smartphone size={17} /> Live preview</span><span className="live-badge"><span /> Live</span></div><div className="preview-stage"><MessagePreview draft={draft} /></div><div className="preview-caption"><span className="demo-pill">DEMO ONLY</span><span>M-PESA · Message preview</span></div></section>
+      </div>
+      <footer className="workspace-footer"><span>Message Studio <span className="footer-dot">·</span> Development workspace</span><span role="status">{notice || 'No real messages or transactions'}</span></footer>
+    </main>
+  </div>;
 }
