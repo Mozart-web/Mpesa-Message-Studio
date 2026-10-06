@@ -49,7 +49,7 @@ function Index() {
     if (!preview) return;
     setExporting(true);
     try {
-      const options = { pixelRatio: 3, cacheBust: true, backgroundColor: '#162126', quality: 0.96 };
+      const options = { pixelRatio: 3, cacheBust: true, skipFonts: true, backgroundColor: '#162126', quality: 0.96 };
       const dataUrl = format === 'png' ? await toPng(preview, options) : await toJpeg(preview, options);
       const anchor = document.createElement('a');
       anchor.download = `mpesa-message-demo.${format === 'png' ? 'png' : 'jpg'}`;
