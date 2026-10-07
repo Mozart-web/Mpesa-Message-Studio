@@ -6,7 +6,7 @@ const dataUrl = z.string().startsWith('data:image/').max(12_000_000);
 export const reviewVisualMatch = createServerFn({ method: 'POST' })
   .inputValidator(z.object({ preview: dataUrl, exported: dataUrl, device: z.string().max(60), font: z.string().max(60) }))
   .handler(async ({ data }) => {
-    const apiKey = process.env.LOVABLE_API_KEY;
+    const apiKey = process.env['LOVABLE_API_KEY'];
     if (!apiKey) return { ok: false as const, error: 'AI review is not configured.' };
     const prompt = `You are a UI QA reviewer. Image 1 is a capture of the LIVE PREVIEW of an Android SMS screen (device style: ${data.device}, status-bar font: ${data.font}). Image 2 is the EXPORTED image developers downloaded. Identify every visual mismatch between them (text wrapping, font differences, sizes, spacing, cropping, colors, icons, missing elements). For each, give: what differs, where, likely cause (e.g. web fonts not embedded, pixel ratio, overflow), and a specific CSS/layout fix. If they match, say so. Be concise; use a short markdown list, max 250 words.`;
     const res = await fetch('https://ai.gateway.lovable.dev/v1/responses', {

@@ -29,7 +29,7 @@ let embedCache: Promise<string> | null = null;
 export function getFontEmbedCSS() {
   embedCache ??= (async () => {
     let css = await (await fetch(fontStylesheetUrl)).text();
-    const urls = [...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]))];
+    const urls = [...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1] as string))];
     await Promise.all(urls.map(async url => {
       const blob = await (await fetch(url)).blob();
       const data = await new Promise<string>(r => { const fr = new FileReader(); fr.onload = () => r(fr.result as string); fr.readAsDataURL(blob); });
