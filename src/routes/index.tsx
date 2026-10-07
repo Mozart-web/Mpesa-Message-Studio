@@ -8,7 +8,10 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { MessagePreview } from '@/components/message-preview';
-import { initialDraft, messageText, type MessageDraft, type StatusStyle } from '@/lib/message-draft';
+import { initialDraft, messageText, type MessageDraft, type StatusStyle, type StatusFont } from '@/lib/message-draft';
+import { DEVICE_STYLES, STATUS_FONTS, getFontEmbedCSS } from '@/lib/phone-fonts';
+import { reviewVisualMatch } from '@/lib/visual-review.functions';
+import { Sparkles, Upload } from 'lucide-react';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
@@ -29,8 +32,29 @@ function Index() {
   const [notice, setNotice] = useState('');
   const [exporting, setExporting] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
+  const [lastExport, setLastExport] = useState<string | null>(null);
+  const [review, setReview] = useState<{ state: 'idle' | 'loading' | 'done' | 'error'; text: string }>({ state: 'idle', text: '' });
+  async function captureOptions(pixelRatio: number) {
+    let fontEmbedCSS: string | undefined;
+    try { fontEmbedCSS = await getFontEmbedCSS(); } catch { /* fall back to system fonts */ }
+    return { pixelRatio, cacheBust: true, skipFonts: !fontEmbedCSS, ...(fontEmbedCSS ? { fontEmbedCSS } : {}), backgroundColor: '#162126', quality: 0.96 };
+  }
+  async function runReview() {
+    const preview = previewRef.current;
+    if (!preview || !lastExport) return;
+    setReview({ state: 'loading', text: '' });
+    try {
+      const live = await toPng(preview, await captureOptions(1));
+      const res = await reviewVisualMatch({ data: { preview: live, exported: lastExport, device: DEVICE_STYLES[draft.statusStyle].label, font: STATUS_FONTS[draft.statusFont].family } });
+      setReview(res.ok ? { state: 'done', text: res.review } : { state: 'error', text: res.error });
+    } catch { setReview({ state: 'error', text: 'Could not run the AI check. Please try again.' }); }
+  }
+  function uploadExport(file?: File) {
+    if (!file) return;
+    const fr = new FileReader(); fr.onload = () => { setLastExport(fr.result as string); setReview({ state: 'idle', text: '' }); }; fr.readAsDataURL(file);
+  }
   const dirty = JSON.stringify(draft) !== JSON.stringify(initialDraft);
-  function field(key: Exclude<keyof MessageDraft, 'showCard' | 'showDemoMarker'>, label: string, full = false, numeric = false) {
+  function field(key: Exclude<keyof MessageDraft, 'showCard' | 'showDemoMarker' | 'statusStyle' | 'statusFont'>, label: string, full = false, numeric = false) {
     return <label className={`editor-field ${full ? 'field-full' : ''}`} key={key}><span>{label}</span><Input value={draft[key]} onChange={e => setDraft(prev => ({ ...prev, [key]: e.target.value }))} inputMode={numeric ? 'decimal' : 'text'} /></label>;
   }
   function exportDraft() {
@@ -52,12 +76,13 @@ function Index() {
     if (!preview) return;
     setExporting(true);
     try {
-      const options = { pixelRatio: format === 'png' ? 1 : 3, cacheBust: true, skipFonts: true, backgroundColor: '#162126', quality: 0.96 };
+      const options = await captureOptions(format === 'png' ? 1 : 3);
       const dataUrl = format === 'png' ? await toPng(preview, options) : await toJpeg(preview, options);
       const anchor = document.createElement('a');
       anchor.download = `mpesa-message-demo.${format === 'png' ? 'png' : 'jpg'}`;
       anchor.href = dataUrl;
       anchor.click();
+      setLastExport(dataUrl);
       setNotice(`${format.toUpperCase()} exported`);
     } catch {
       setNotice('Image export failed. Please try again.');
@@ -75,12 +100,24 @@ function Index() {
           <div className="pane-heading"><span><SlidersHorizontal size={18} /> Edit template</span><span className="draft-badge">{dirty ? 'Edited draft' : 'Draft'}</span></div>
           <div className="editor-tabs" role="tablist" aria-label="Editor sections"><Button variant="ghost" role="tab" aria-selected={tab === 'details'} className={tab === 'details' ? 'editor-tab active' : 'editor-tab'} onClick={() => setTab('details')}>Message details</Button><Button variant="ghost" role="tab" aria-selected={tab === 'appearance'} className={tab === 'appearance' ? 'editor-tab active' : 'editor-tab'} onClick={() => setTab('appearance')}>Display & link card</Button></div>
           <div className="editor-content">
-            {tab === 'details' ? <><div className="section-heading"><span className="section-number">01</span><h2>Sender & recipient</h2></div><div className="field-grid">{field('sender', 'Sender name')}{field('reference', 'Transaction reference')}{field('recipient', 'Recipient name', true)}</div><div className="section-heading"><span className="section-number">02</span><h2>Transaction details</h2><span className="currency-label">KES</span></div><div className="field-grid">{field('amount', 'Amount sent', false, true)}{field('balance', 'New balance', false, true)}{field('cost', 'Transaction cost', false, true)}{field('limit', 'Daily transaction limit', false, true)}{field('date', 'Transaction date')}{field('time', 'Transaction time')}</div><div className="section-heading"><span className="section-number">03</span><h2>Message link</h2></div><div className="field-grid">{field('link', 'Link URL', true)}</div></> : <><div className="section-heading"><span className="section-number">01</span><h2>Conversation display</h2></div><div className="field-grid">{field('timestamp', 'Message timestamp')}{field('statusTime', 'Status-bar time')}<label className="editor-field field-full"><span>Android status icons</span><Select value={draft.statusStyle} onValueChange={statusStyle => setDraft(prev => ({ ...prev, statusStyle: statusStyle as StatusStyle }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="pixel">Google Pixel</SelectItem><SelectItem value="samsung">Samsung Galaxy</SelectItem><SelectItem value="xiaomi">Xiaomi / Redmi</SelectItem><SelectItem value="oneplus">OnePlus</SelectItem></SelectContent></Select></label><label className="editor-field field-full"><span>Demo marker</span><Select value={draft.showDemoMarker ? 'on' : 'off'} onValueChange={v => setDraft(prev => ({ ...prev, showDemoMarker: v === 'on' }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="on">Show DEMO watermark</SelectItem><SelectItem value="off">Hidden — production ready</SelectItem></SelectContent></Select></label>{field('footer', 'Footer text', true)}</div><div className="section-heading"><span className="section-number">02</span><h2>Link card</h2><Switch aria-label="Show link card" checked={draft.showCard} onCheckedChange={showCard => setDraft(prev => ({ ...prev, showCard }))} className="ml-auto" /></div><div className="field-grid">{field('cardTitle', 'Card title')}{field('cardDomain', 'Display domain')}</div></>}
+            {tab === 'details' ? <><div className="section-heading"><span className="section-number">01</span><h2>Sender & recipient</h2></div><div className="field-grid">{field('sender', 'Sender name')}{field('reference', 'Transaction reference')}{field('recipient', 'Recipient name', true)}</div><div className="section-heading"><span className="section-number">02</span><h2>Transaction details</h2><span className="currency-label">KES</span></div><div className="field-grid">{field('amount', 'Amount sent', false, true)}{field('balance', 'New balance', false, true)}{field('cost', 'Transaction cost', false, true)}{field('limit', 'Daily transaction limit', false, true)}{field('date', 'Transaction date')}{field('time', 'Transaction time')}</div><div className="section-heading"><span className="section-number">03</span><h2>Message link</h2></div><div className="field-grid">{field('link', 'Link URL', true)}</div></> : <><div className="section-heading"><span className="section-number">01</span><h2>Conversation display</h2></div><div className="field-grid">{field('timestamp', 'Message timestamp')}{field('statusTime', 'Status-bar time')}<label className="editor-field field-full"><span>Android status icons</span><Select value={draft.statusStyle} onValueChange={v => { const statusStyle = v as StatusStyle; setDraft(prev => ({ ...prev, statusStyle, statusFont: DEVICE_STYLES[statusStyle].font })); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(DEVICE_STYLES).map(([k, d]) => <SelectItem key={k} value={k}>{d.label}</SelectItem>)}</SelectContent></Select></label><label className="editor-field field-full"><span>Status-bar font</span><Select value={draft.statusFont} onValueChange={v => setDraft(prev => ({ ...prev, statusFont: v as StatusFont }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(STATUS_FONTS).map(([k, f]) => <SelectItem key={k} value={k} style={{ fontFamily: f.family }}>{f.label}</SelectItem>)}</SelectContent></Select></label><label className="editor-field field-full"><span>Demo marker</span><Select value={draft.showDemoMarker ? 'on' : 'off'} onValueChange={v => setDraft(prev => ({ ...prev, showDemoMarker: v === 'on' }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="on">Show DEMO watermark</SelectItem><SelectItem value="off">Hidden — production ready</SelectItem></SelectContent></Select></label>{field('footer', 'Footer text', true)}</div><div className="section-heading"><span className="section-number">02</span><h2>Link card</h2><Switch aria-label="Show link card" checked={draft.showCard} onCheckedChange={showCard => setDraft(prev => ({ ...prev, showCard }))} className="ml-auto" /></div><div className="field-grid">{field('cardTitle', 'Card title')}{field('cardDomain', 'Display domain')}</div></>}
           </div>
           <div className="editor-bottom"><span><CircleCheck size={15} />{dirty ? 'Preview updated' : 'Ready to edit'}</span><Button variant="ghost" size="sm" onClick={copyMessage}>{copied ? <Check /> : <Code2 />}{copied ? 'Copied' : 'Copy message'}</Button></div>
         </section>
         <section className="preview-pane" aria-label="Preview"><div className="preview-heading"><span><Smartphone size={17} /> Live preview</span><span className="live-badge"><span /> Live</span></div><div className="preview-stage"><MessagePreview ref={previewRef} draft={draft} /></div><div className="preview-caption"><span className="demo-pill">{draft.showDemoMarker ? 'DEMO' : 'PRODUCTION'}</span><span>M-PESA · Message preview</span></div></section>
       </div>
+      <section className="review-pane" aria-label="AI visual check">
+        <div className="pane-heading"><span><Sparkles size={18} /> AI visual check</span><span className="draft-badge">{lastExport ? 'Exported image ready' : 'No exported image yet'}</span></div>
+        <div className="review-body">
+          <p>Compares the live preview with your exported image and suggests layout fixes for any differences. Download an image first, or upload one.</p>
+          <div className="review-actions">
+            <Button variant="outline" asChild><label><Upload /> Upload exported image<input type="file" accept="image/png,image/jpeg" hidden onChange={e => uploadExport(e.target.files?.[0])} /></label></Button>
+            <Button onClick={runReview} disabled={!lastExport || review.state === 'loading'}><Sparkles />{review.state === 'loading' ? 'Checking…' : 'Check for mismatches'}</Button>
+          </div>
+          {lastExport && <img className="review-thumb" src={lastExport} alt="Exported image being checked" />}
+          {review.state !== 'idle' && review.state !== 'loading' && <div className={`review-result ${review.state === 'error' ? 'is-error' : ''}`}>{review.text}</div>}
+        </div>
+      </section>
       <footer className="workspace-footer"><span>Message Studio <span className="footer-dot">·</span> Development workspace</span><span role="status">{notice || 'No real messages or transactions'}</span></footer>
     </main>
   </div>;
