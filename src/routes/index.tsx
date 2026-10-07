@@ -37,7 +37,7 @@ function Index() {
   async function captureOptions(pixelRatio: number) {
     let fontEmbedCSS: string | undefined;
     try { fontEmbedCSS = await getFontEmbedCSS(); } catch { /* fall back to system fonts */ }
-    return { pixelRatio, cacheBust: true, skipFonts: !fontEmbedCSS, fontEmbedCSS, backgroundColor: '#162126', quality: 0.96 };
+    return { pixelRatio, cacheBust: true, skipFonts: !fontEmbedCSS, ...(fontEmbedCSS ? { fontEmbedCSS } : {}), backgroundColor: '#162126', quality: 0.96 };
   }
   async function runReview() {
     const preview = previewRef.current;

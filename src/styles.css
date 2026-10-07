@@ -249,3 +249,4 @@ h1 { font-family: var(--font-heading); font-size: 29px; line-height: 1.35; font-
 .review-thumb { width: 90px; border-radius: 8px; border: 1px solid var(--border); }
 .review-result { white-space: pre-wrap; color: var(--foreground); background: var(--studio-subtle); border-radius: 6px; padding: 14px; line-height: 1.6; }
 .review-result.is-error { color: var(--destructive); }
+.message-bubble u { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
