@@ -242,3 +242,10 @@ h1 { font-family: var(--font-heading); font-size: 29px; line-height: 1.35; font-
 .phone-preview { font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
 .phone-header > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; overflow-wrap: normal; }
 .phone-status > span { white-space: nowrap; }
+.review-pane { margin-top: 19px; border: 1px solid var(--border); border-radius: 8px; background: var(--studio-surface); }
+.review-body { padding: 18px 25px 22px; display: flex; flex-direction: column; gap: 14px; font-size: 12px; color: var(--muted-foreground); }
+.review-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.review-actions button, .review-actions label { font-size: 12px; cursor: pointer; }
+.review-thumb { width: 90px; border-radius: 8px; border: 1px solid var(--border); }
+.review-result { white-space: pre-wrap; color: var(--foreground); background: var(--studio-subtle); border-radius: 6px; padding: 14px; line-height: 1.6; }
+.review-result.is-error { color: var(--destructive); }
