@@ -1,3 +1,6 @@
+import type { StatusFont, StatusStyle } from '@/lib/phone-fonts';
+export type { StatusFont, StatusStyle } from '@/lib/phone-fonts';
+
 export const initialDraft = {
   sender: 'MPESA',
   reference: 'UJ5KP9AI1B',
@@ -17,9 +20,9 @@ export const initialDraft = {
   showCard: true,
   showDemoMarker: true,
   statusStyle: 'pixel' as StatusStyle,
+  statusFont: 'roboto' as StatusFont,
 };
 
-export type StatusStyle = 'pixel' | 'samsung' | 'xiaomi' | 'oneplus';
 export type MessageDraft = typeof initialDraft;
 
 export function messageText(draft: MessageDraft) {
