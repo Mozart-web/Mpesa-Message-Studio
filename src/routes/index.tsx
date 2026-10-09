@@ -43,7 +43,7 @@ function Index() {
     let fontEmbedCSS: string | undefined;
     try { fontEmbedCSS = await getFontEmbedCSS(); } catch { /* fall back to system fonts */ }
     const backgroundColor = previewRef.current ? getComputedStyle(previewRef.current).backgroundColor : undefined;
-    return { pixelRatio, cacheBust: true, skipFonts: !fontEmbedCSS, ...(fontEmbedCSS ? { fontEmbedCSS } : {}), backgroundColor, quality: 0.96 };
+    return { pixelRatio, cacheBust: true, skipFonts: !fontEmbedCSS, ...(fontEmbedCSS ? { fontEmbedCSS } : {}), ...(backgroundColor ? { backgroundColor } : {}), quality: 0.96 };
   }
   async function runReview() {
     const preview = previewRef.current;

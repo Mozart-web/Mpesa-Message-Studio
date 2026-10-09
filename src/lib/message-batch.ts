@@ -13,7 +13,7 @@ export function createMessageBatch(base: MessageDraft, rows: BatchRow[]): Messag
     }
     return {
       ...base, sender: row.sender.trim(), amount: amount.toFixed(2),
-      date: `${Number(match[3])}/${Number(match[2])}/${match[1].slice(2)}`,
+      date: `${parsed.getUTCDate()}/${parsed.getUTCMonth() + 1}/${String(parsed.getUTCFullYear()).slice(2)}`,
       timestamp: `${row.date} · ${base.time}`,
       reference: `DEMO${String(index + 1).padStart(6, '0')}`,
       showDemoMarker: true,
