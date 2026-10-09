@@ -28,7 +28,7 @@ export const MessagePreview = forwardRef<HTMLDivElement, { draft: MessageDraft }
         <div className="message-timestamp">{draft.timestamp}</div>
         <div className="message-row">
           <div className="message-bubble">
-            <p>{draft.reference} Confirmed. Ksh{draft.amount} sent to {draft.recipient} on <u>{draft.date} at {draft.time}</u>. New M-PESA balance is Ksh{draft.balance}. Transaction cost, Ksh{draft.cost}. Amount you can transact within the day is {draft.limit}. See all your balances now <span className="message-link">{draft.link}</span></p>
+            <p>{draft.reference} Confirmed. Ksh{draft.amount} sent to {draft.recipient} on <span className="transaction-date">{draft.date} at {draft.time}</span>. New M-PESA balance is Ksh{draft.balance}. Transaction cost, Ksh{draft.cost}. Amount you can transact within the day is {draft.limit}. See all your balances now <span className="message-link">{draft.link}</span></p>
             {draft.showCard && <div className="link-card"><img src={cardAsset.url} alt="Safaricom M-PESA link artwork" /><div className="link-card-copy"><strong>{draft.cardTitle}</strong><span>{draft.cardDomain}</span></div></div>}
           </div>
           <CornerUpRight className="forward-icon" size={28} />

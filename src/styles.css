@@ -249,4 +249,11 @@ h1 { font-family: var(--font-heading); font-size: 29px; line-height: 1.35; font-
 .review-thumb { width: 90px; border-radius: 8px; border: 1px solid var(--border); }
 .review-result { white-space: pre-wrap; color: var(--foreground); background: var(--studio-subtle); border-radius: 6px; padding: 14px; line-height: 1.6; }
 .review-result.is-error { color: var(--destructive); }
-.message-bubble u { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.transaction-date { border-bottom: 1px solid currentColor; padding-bottom: 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.batch-pane { margin-top: 24px; border-top: 1px solid var(--border); }
+.batch-body { padding: 20px 0; display: flex; flex-direction: column; gap: 16px; }
+.batch-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 36px; gap: 12px; align-items: end; }
+.batch-results { display: flex; flex-direction: column; }
+.batch-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.batch-result > span { overflow-wrap: anywhere; }
+@media (max-width: 680px) { .batch-row { grid-template-columns: minmax(0, 1fr) 36px; } .batch-row > label { grid-column: 1; } .batch-row > button { grid-column: 2; grid-row: 1 / 4; } }

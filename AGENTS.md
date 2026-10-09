@@ -14,3 +14,4 @@
 - Export preview images entirely in the browser from the isolated phone element so downloaded PNG and JPEG files match the active draft without server storage.
 - Visual check: server function compares preview and export images via AI Gateway Responses (openai/gpt-6-astra), consuming the stream server-side; why: keeps the key server-only.
 - Phone devices and fonts live in a shared browser-safe config; exports inline those fonts as data URLs; why: downloads must render the same fonts as the preview.
+- Batch generation uses a browser-safe validated module and React state with mandatory demo markers and demo references; why: bulk fixtures must remain identifiable as simulated transactions.
