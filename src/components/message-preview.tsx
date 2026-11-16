@@ -6,14 +6,14 @@ import { STATUS_FONTS } from '@/lib/phone-fonts';
 
 function StatusIcons({ draft }: { draft: MessageDraft }) {
   switch (draft.statusStyle) {
-    case 'samsung': return <><Bell size={11} /><Bluetooth size={11} /><span className="status-network">4G</span><Signal size={14} /><Wifi size={15} /><BatteryMedium size={20} /></>;
-    case 'xiaomi': return <><span className="status-speed">0.1 KB/s</span><AlarmClock size={11} /><span className="status-network">4G+</span><Signal size={14} /><Wifi size={15} /><span className="battery-percent">87</span><BatteryFull size={20} /></>;
-    case 'oneplus': return <><Bluetooth size={11} /><span className="status-network">VoLTE</span><Wifi size={15} /><Signal size={14} /><BatteryMedium size={20} /><span className="battery-percent">87%</span></>;
-    case 'tecno': return <><Vibrate size={11} /><span className="status-network">HD</span><Signal size={14} /><Signal size={14} /><Wifi size={15} /><span className="battery-percent">87%</span><BatteryFull size={20} /></>;
-    case 'infinix': return <><Volume2 size={11} /><span className="status-network">4G</span><Signal size={14} /><Wifi size={15} /><BatteryMedium size={20} /><span className="battery-percent">87</span></>;
-    case 'oppo': return <><Nfc size={11} /><span className="status-network">5G</span><Signal size={14} /><Wifi size={15} /><span className="battery-percent">87</span><BatteryFull size={20} /></>;
-    case 'vivo': return <><Bluetooth size={11} /><span className="status-network">4G</span><Signal size={14} /><Wifi size={15} /><BatteryFull size={20} /><span className="battery-percent">87%</span></>;
-    case 'motorola': return <><MapPin size={11} /><Wifi size={15} /><span className="status-network">LTE</span><Signal size={14} /><BatteryFull size={20} /></>;
+    case 'samsung': return <><Bell size={11} /><Bluetooth size={11} /><AlarmClock size={11} /><span className="status-network">5G</span><Signal size={14} /><Wifi size={15} /><span className="battery-percent">87%</span><BatteryMedium size={20} /></>;
+    case 'xiaomi': return <><span className="status-speed">0.1 KB/s</span><AlarmClock size={11} /><Nfc size={11} /><span className="status-network">5G+</span><Signal size={14} /><Wifi size={15} /><span className="battery-percent">87</span><BatteryFull size={20} /></>;
+    case 'oneplus': return <><Bluetooth size={11} /><Nfc size={11} /><span className="status-network">VoLTE</span><Signal size={14} /><Wifi size={15} /><BatteryMedium size={20} /><span className="battery-percent">87%</span></>;
+    case 'tecno': return <><Vibrate size={11} /><MapPin size={11} /><span className="status-network">HD</span><Signal size={14} /><Signal size={14} /><Wifi size={15} /><span className="battery-percent">87%</span><BatteryFull size={20} /></>;
+    case 'infinix': return <><Volume2 size={11} /><Bell size={11} /><span className="status-network">4G</span><Signal size={14} /><Signal size={14} /><Wifi size={15} /><BatteryMedium size={20} /><span className="battery-percent">87</span></>;
+    case 'oppo': return <><Nfc size={11} /><AlarmClock size={11} /><MapPin size={11} /><span className="status-network">5G</span><Signal size={14} /><Wifi size={15} /><span className="battery-percent">87</span><BatteryFull size={20} /></>;
+    case 'vivo': return <><Bluetooth size={11} /><Vibrate size={11} /><span className="status-network">4G+</span><Signal size={14} /><Wifi size={15} /><BatteryFull size={20} /><span className="battery-percent">87%</span></>;
+    case 'motorola': return <><MapPin size={11} /><Vibrate size={11} /><span className="status-network">LTE</span><Wifi size={15} /><Signal size={14} /><BatteryFull size={20} /></>;
     default: return <><MessageSquare size={12} /><Wifi size={15} /><Signal size={14} /><BatteryFull size={20} /></>;
   }
 }
