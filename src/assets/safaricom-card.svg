@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a8f4d" />
+      <stop offset="55%" stop-color="#14a85a" />
+      <stop offset="100%" stop-color="#086b3a" />
+    </linearGradient>
+    <linearGradient id="cardGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)" />
+
+  <circle cx="430" cy="88" r="145" fill="#ffffff" fill-opacity="0.08" />
+  <circle cx="80" cy="430" r="175" fill="#044726" fill-opacity="0.28" />
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="2" />
+
+  <rect x="96" y="132" width="320" height="212" rx="26" fill="url(#cardGlow)" stroke="#ffffff" stroke-opacity="0.32" stroke-width="2" />
+
+  <rect x="132" y="168" width="54" height="38" rx="8" fill="#ffffff" fill-opacity="0.28" />
+  <line x1="132" y1="187" x2="186" y2="187" stroke="#086b3a" stroke-opacity="0.35" stroke-width="2" />
+  <line x1="159" y1="168" x2="159" y2="206" stroke="#086b3a" stroke-opacity="0.35" stroke-width="2" />
+
+  <circle cx="360" cy="187" r="14" fill="#e63946" fill-opacity="0.92" />
+  <circle cx="378" cy="187" r="14" fill="#f4d35e" fill-opacity="0.88" />
+
+  <text x="132" y="274" font-family="Roboto, Arial, sans-serif" font-size="40" font-weight="700" fill="#ffffff" letter-spacing="1.5">M-PESA</text>
+  <text x="132" y="306" font-family="Roboto, Arial, sans-serif" font-size="16" font-weight="500" fill="#e6f7ee" letter-spacing="3">FINTECH APP</text>
+
+  <rect x="176" y="392" width="160" height="34" rx="17" fill="#044726" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5" />
+  <text x="256" y="414" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="2">DEMO PREVIEW</text>
+</svg>

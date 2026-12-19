@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { ArrowLeft, MoreVertical, Wifi, BatteryFull, BatteryMedium, Signal, CornerUpRight, MessageSquare, Bell, Bluetooth, AlarmClock, Volume2, Vibrate, Nfc, MapPin } from 'lucide-react';
-import cardAsset from '@/assets/safaricom-card.asset.json';
+import cardArtwork from '@/assets/safaricom-card.svg';
 import { type MessageDraft } from '@/lib/message-draft';
 import { STATUS_FONTS } from '@/lib/phone-fonts';
 
@@ -29,7 +29,7 @@ export const MessagePreview = forwardRef<HTMLDivElement, { draft: MessageDraft }
         <div className="message-row">
           <div className="message-bubble">
             <p>{draft.reference} Confirmed. Ksh{draft.amount} sent to {draft.recipient} on <span className="transaction-date">{draft.date} at {draft.time}</span>. New M-PESA balance is Ksh{draft.balance}. Transaction cost, Ksh{draft.cost}. Amount you can transact within the day is {draft.limit}. See all your balances now <span className="message-link">{draft.link}</span></p>
-            {draft.showCard && <div className="link-card"><img src={cardAsset.url} alt="Safaricom M-PESA link artwork" /><div className="link-card-copy"><strong>{draft.cardTitle}</strong><span>{draft.cardDomain}</span></div></div>}
+            {draft.showCard && <div className="link-card"><img src={cardArtwork} alt="Safaricom M-PESA link artwork" /><div className="link-card-copy"><strong>{draft.cardTitle}</strong><span>{draft.cardDomain}</span></div></div>}
           </div>
           <CornerUpRight className="forward-icon" size={28} />
         </div>
