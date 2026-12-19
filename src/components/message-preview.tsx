@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { ArrowLeft, MoreVertical, Wifi, BatteryFull, BatteryMedium, Signal, CornerUpRight, MessageSquare, Bell, Bluetooth, AlarmClock, Volume2, Vibrate, Nfc, MapPin } from 'lucide-react';
-import cardArtwork from '@/assets/safaricom-card.svg';
+import cardArtwork from '@/assets/safaricom-card.jpg';
 import { type MessageDraft } from '@/lib/message-draft';
 import { STATUS_FONTS } from '@/lib/phone-fonts';
 
