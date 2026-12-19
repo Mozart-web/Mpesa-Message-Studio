@@ -4,7 +4,7 @@ export type { StatusFont, StatusStyle } from '@/lib/phone-fonts';
 export const initialDraft = {
   sender: 'MPESA',
   reference: 'UJ5KP9AI1B',
-  recipient: 'AMOS ISABOKE',
+  recipient: 'MOZART ONGEGU',
   amount: '70.00',
   balance: '15.80',
   cost: '0.00',
